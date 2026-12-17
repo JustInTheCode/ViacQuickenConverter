@@ -102,7 +102,7 @@ namespace ViacQuickenConverter.Viac
             const int expectedWordNumber = 2;
             var interestDateString = lineComponents[expectedWordNumber - 1];
 
-            return DateTime.TryParse(interestDateString, out var interestDate) ? interestDate :
+            return DateParser.TryParse(interestDateString, out var interestDate) ? interestDate :
                        throw new ValueInvalidException(ErrorFieldNames.InterestDate, line, expectedWordNumber, interestDateString);
         }
 

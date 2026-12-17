@@ -200,7 +200,7 @@ namespace ViacQuickenConverter.Viac
             const int expectedWordNumber = 5;
             var orderDateString = lineComponents[expectedWordNumber - 1];
 
-            return DateTime.TryParse(orderDateString, out var orderDate) ? orderDate :
+            return DateParser.TryParse(orderDateString, out var orderDate) ? orderDate :
                        throw new ValueInvalidException(ErrorFieldNames.OrderDate, line, expectedWordNumber, orderDateString);
         }
 

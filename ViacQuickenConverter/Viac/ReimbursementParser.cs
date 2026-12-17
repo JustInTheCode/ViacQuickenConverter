@@ -85,7 +85,7 @@ namespace ViacQuickenConverter.Viac
             const int expectedWordNumber = 4;
             var reimbursementDateString = lineComponents[expectedWordNumber - 1];
 
-            return DateTime.TryParse(reimbursementDateString, out var reimbursementDate) ? reimbursementDate :
+            return DateParser.TryParse(reimbursementDateString, out var reimbursementDate) ? reimbursementDate :
                        throw new ValueInvalidException(ErrorFieldNames.ReimbursementDate, line, expectedWordNumber, reimbursementDateString);
         }
 

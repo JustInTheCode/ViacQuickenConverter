@@ -86,7 +86,7 @@ namespace ViacQuickenConverter.Viac
             var mergerDateString = lineComponents[^1];
             mergerDateString = mergerDateString.TrimEnd(":").ToString();
 
-            return DateTime.TryParse(mergerDateString, out var mergerDate) ? mergerDate :
+            return DateParser.TryParse(mergerDateString, out var mergerDate) ? mergerDate :
                        throw new ValueInvalidException(ErrorFieldNames.MergerDate, line, lineComponents.Length, mergerDateString);
         }
 
