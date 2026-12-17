@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.2] - 2026-12-17
+
+### Fixes
+
+- Dates are read in VIAC's day.month.year format on every machine. With US regional settings, a date such as `04.12.2026` was read as 12 April instead of 4 December, without an error.
+- The converter no longer depends on the regional settings of the machine. With French-Swiss settings, amounts could not be read and the conversion stopped with an error.
+
+### Changes
+
+- The ZIP files are published as GitHub releases and no longer kept in the `download` folder of the repository.
+- The README states that statements must be in English.
+
 ## [1.1.1] - 2026-11-18
 
 ### Fixes
