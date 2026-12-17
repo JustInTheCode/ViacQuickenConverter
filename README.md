@@ -24,11 +24,10 @@ Throughout this documentation:
 
 ## How to Download & Run
 
-1. Navigate to the [download](./download) folder in this repository.
-2. Select the latest version (e.g., `1.0.0`).
-3. Pick the ZIP file for your operating system and CPU architecture. *(If you're unsure and on Windows, choose `win-x64.zip`.)*
-4. Download and unzip the archive.
-5. Run the included `ViacQuickenConverter.exe`.
+1. Open the [latest release](https://github.com/JustInTheCode/ViacQuickenConverter/releases/latest).
+2. Under "Assets", pick the ZIP file for your operating system and CPU architecture. *(If you're unsure and on Windows, choose `win-x64.zip`.)*
+3. Download and unzip the archive.
+4. Run the included `ViacQuickenConverter.exe`.
 
 No installation required — just unzip and run.
 

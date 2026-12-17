@@ -57,3 +57,6 @@ nunit-*.xml
 *.DotSettings*
 .idea/
 *.pdf
+
+# ZIP files built by Publish.ps1. They are uploaded to GitHub Releases, not committed.
+download/
