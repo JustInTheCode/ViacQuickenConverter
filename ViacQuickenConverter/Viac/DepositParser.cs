@@ -97,7 +97,7 @@ namespace ViacQuickenConverter.Viac
             const int expectedWordNumber = 4;
             var depositDateString = lineComponents[expectedWordNumber - 1];
 
-            return DateTime.TryParse(depositDateString, out var depositDate) ? depositDate :
+            return DateParser.TryParse(depositDateString, out var depositDate) ? depositDate :
                        throw new ValueInvalidException(ErrorFieldNames.DepositDate, line, expectedWordNumber, depositDateString);
         }
 

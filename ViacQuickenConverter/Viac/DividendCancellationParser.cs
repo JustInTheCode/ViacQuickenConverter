@@ -151,7 +151,7 @@ namespace ViacQuickenConverter.Viac
             const int expectedWordNumber = 5;
             var dividendDateString = lineComponents[expectedWordNumber - 1];
 
-            return DateTime.TryParse(dividendDateString, out var dividendDate) ? dividendDate :
+            return DateParser.TryParse(dividendDateString, out var dividendDate) ? dividendDate :
                        throw new ValueInvalidException(ErrorFieldNames.DividendDate, line, expectedWordNumber, dividendDateString);
         }
 

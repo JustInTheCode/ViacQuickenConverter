@@ -102,7 +102,7 @@ namespace ViacQuickenConverter.Viac
             const int expectedWordNumber = 2;
             var commissionDateString = lineComponents[expectedWordNumber - 1];
 
-            return DateTime.TryParse(commissionDateString, out var commissionDate) ? commissionDate :
+            return DateParser.TryParse(commissionDateString, out var commissionDate) ? commissionDate :
                        throw new ValueInvalidException(ErrorFieldNames.CommissionDate, line, expectedWordNumber, commissionDateString);
         }
 
