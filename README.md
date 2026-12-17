@@ -47,6 +47,7 @@ No installation required — just unzip and run.
    - Log into your VIAC account.
    - Navigate to the "Documents" section.
    - Download all relevant PDF statements to a single folder.
+   - The statements must be in English. The converter recognises each statement type by its English labels.
    
 2. **Run the converter:**
    - Launch `ViacQuickenConverter.exe`.
