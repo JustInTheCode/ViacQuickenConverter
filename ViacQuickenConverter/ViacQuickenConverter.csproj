@@ -13,7 +13,7 @@
         <TrimMode>full</TrimMode>
         <IsPublishable>true</IsPublishable>
         <IsPackable>false</IsPackable>
-        <Version>1.1.2</Version>
+        <Version>1.1.3</Version>
     </PropertyGroup>
 
     <ItemGroup>

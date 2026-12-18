@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.3] - 2026-12-18
+
+### Fixes
+
+- Error messages for merger statements name the right field. A missing old ISIN was reported as the new one and the reverse, a missing new security name as the old one, and an unreadable new ratio as the old ratio.
+
 ## [1.1.2] - 2026-12-17
 
 ### Fixes
