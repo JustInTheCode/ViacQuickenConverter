@@ -43,17 +43,17 @@ namespace ViacQuickenConverter.Viac
 
             if (oldIsin is null)
             {
-                throw new ValueNotFoundException(ErrorFieldNames.NewIsin, filePath);
+                throw new ValueNotFoundException(ErrorFieldNames.OldIsin, filePath);
             }
 
             if (newSecurityName is null)
             {
-                throw new ValueNotFoundException(ErrorFieldNames.OldSecurityName, filePath);
+                throw new ValueNotFoundException(ErrorFieldNames.NewSecurityName, filePath);
             }
 
             if (newIsin is null)
             {
-                throw new ValueNotFoundException(ErrorFieldNames.OldIsin, filePath);
+                throw new ValueNotFoundException(ErrorFieldNames.NewIsin, filePath);
             }
 
             if (oldRatioUnits is null)
@@ -105,7 +105,7 @@ namespace ViacQuickenConverter.Viac
             const int expectedWordNumber = 1;
             var ratioString = lineComponents[expectedWordNumber - 1];
 
-            return decimal.TryParse(ratioString, out var ratio) ? ratio : throw new ValueInvalidException(ErrorFieldNames.OldRatioUnits, line, expectedWordNumber, ratioString);
+            return decimal.TryParse(ratioString, out var ratio) ? ratio : throw new ValueInvalidException(ErrorFieldNames.NewRatioUnits, line, expectedWordNumber, ratioString);
         }
 
         private static string GetSecurityName(string line)

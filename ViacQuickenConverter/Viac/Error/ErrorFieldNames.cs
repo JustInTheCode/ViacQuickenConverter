@@ -8,7 +8,7 @@
 
         public const string SecurityName = "security name";
 
-        public const string OldSecurityName = "old security name";
+        public const string NewSecurityName = "new security name";
 
         public const string Isin = "ISIN";
 
