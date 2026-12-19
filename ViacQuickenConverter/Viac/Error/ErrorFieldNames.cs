@@ -56,6 +56,10 @@
 
         public const string AmountAndCurrency = "amount and currency";
 
+        public const string StampDuty = "stamp duty";
+
+        public const string StampDutyAndCurrency = "stamp duty and currency";
+
         public const string ChargedAmountAndCurrency = "charged amount and currency";
     }
 }

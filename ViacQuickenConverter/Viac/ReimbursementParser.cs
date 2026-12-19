@@ -46,7 +46,6 @@ namespace ViacQuickenConverter.Viac
                 {
                     reimbursementDate = GetReimbursementDate(line);
                     (amount, currency) = GetAmountAndCurrency(line);
-                    amount *= -1;
                 }
             }
 
@@ -106,8 +105,8 @@ namespace ViacQuickenConverter.Viac
     ///     Represents a reimbursement transaction parsed from a VIAC statement.
     /// </summary>
     /// <param name="PortfolioNumber">The portfolio number associated with the reimbursement.</param>
-    /// <param name="Amount">The reimbursement amount debited from the 3a account.</param>
-    /// <param name="Date">The date the reimbursement was debited from the account.</param>
+    /// <param name="Amount">The amount paid back to the beneficiary. It is never credited to the 3a account, so it is no outflow of it.</param>
+    /// <param name="Date">The value date of the reimbursement.</param>
     /// <param name="Remark">Notes about the currency conversion.</param>
     public readonly record struct Reimbursement(
         string PortfolioNumber,

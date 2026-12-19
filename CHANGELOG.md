@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixes
+
+- The stamp duty on foreign securities (for example the iShares ETFs) is written to `commissionFee` in USD, and `amount` includes it on buys and deducts it on sells. Before, it was missing.
+- A reimbursement of an excess contribution is no longer booked as a cash outflow; its amount is 0, because the excess is never credited to the 3a account.
+- Exchange rates are read from `api.frankfurter.dev/v1` directly instead of through the redirect of `api.frankfurter.app`.
+
 ## [1.1.3] - 2026-12-18
 
 ### Fixes
