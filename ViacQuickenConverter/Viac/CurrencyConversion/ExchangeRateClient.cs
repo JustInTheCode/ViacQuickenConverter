@@ -34,7 +34,7 @@ namespace ViacQuickenConverter.Viac.CurrencyConversion
                     throw new UnsupportedCurrencyException(toCurrency);
                 }
 
-                var url = $"https://api.frankfurter.app/{conversionDate:yyyy-MM-dd}?from={fromCurrency}&to={toCurrency}";
+                var url = $"https://api.frankfurter.dev/v1/{conversionDate:yyyy-MM-dd}?from={fromCurrency}&to={toCurrency}";
                 var response = await _httpClient.GetStringAsync(url);
                 var json = System.Text.Json.JsonDocument.Parse(response);
 

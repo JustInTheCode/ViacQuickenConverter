@@ -60,3 +60,6 @@ nunit-*.xml
 
 # ZIP files built by Publish.ps1. They are uploaded to GitHub Releases, not committed.
 download/
+
+# Converter output of local runs
+output/

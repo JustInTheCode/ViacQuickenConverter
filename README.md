@@ -102,7 +102,8 @@ The output CSV follows the Quicken import format with the following columns:
 | optionalSymbol  | ISIN code (using the newest ISIN after mergers)                             |
 | shares          | Number of shares/units                                                      |
 | price           | Price per share/unit in USD                                                 |
-| amount          | Total transaction amount in USD                                             |
+| amount          | Total transaction amount in USD; on `Bought` rows including the stamp duty, on `Sold` rows after it |
+| commissionFee   | Stamp duty in USD (only on trades whose statement shows one)                |
 | memo            | Additional information (currency conversion, dividend type, etc.)           |
 | category        | Expense category (only for commission transactions: `Financial:Financial Advisor`) |
 
@@ -116,7 +117,7 @@ All transactions are converted to USD for tax purposes in Quicken.
 
 ### How It Works
 
-- The tool uses the [Frankfurter API](https://www.frankfurter.app/) to retrieve historical exchange rates.
+- The tool uses version 1 of the [Frankfurter API](https://frankfurter.dev/) (ECB reference rates) to retrieve historical exchange rates.
 - Exchange rates are fetched for the exact date of each transaction.
 - Both the original currency values and exchange rates are preserved in the `memo` field for reference.
 
@@ -131,6 +132,13 @@ All transactions are converted to USD for tax purposes in Quicken.
 **USD Transaction:**
 - Original Amount: USD 498.60
 - Memo: `Already in USD, no currency conversion necessary`
+
+**Stamp duty:**
+- VIAC prints a Swiss stamp duty (in CHF) on trades in foreign securities such as the iShares ETFs.
+- The tool converts it to USD at the rate of the trade date and writes it as a positive `commissionFee`. As Quicken expects, `amount` is shares × price + stamp duty on a buy and shares × price − stamp duty on a sell.
+
+**Reimbursement:**
+- A refund of a contribution above the annual maximum is never credited to the 3a account, so the row has an amount of 0. The memo keeps the refunded amount.
 
 **Zero Amount:**
 - Some statements have zero-value transactions (e.g., interest or commission).

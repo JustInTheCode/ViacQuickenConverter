@@ -140,6 +140,9 @@ namespace ViacQuickenConverter.Quicken
                     isin = order.Isin;
                 }
 
+                // Quicken reads the amount of a Bought row as shares × price + commission and the amount of a Sold row as
+                // shares × price − commission.
+                var fee = order.Fee ?? 0;
                 yield return new QuickenCsvRow
                              {
                                  Action = order.Type == OrderType.Buy ? "Bought" : "Sold",
@@ -149,7 +152,8 @@ namespace ViacQuickenConverter.Quicken
                                  OptionalSymbol = isin,
                                  Shares = order.Units,
                                  Price = order.Price,
-                                 Amount = order.Amount,
+                                 Amount = order.Type == OrderType.Buy ? order.Amount + fee : order.Amount - fee,
+                                 CommissionFee = order.Fee,
                                  Memo = order.Remark,
                              };
             }
@@ -260,8 +264,8 @@ namespace ViacQuickenConverter.Quicken
                                                               Action = "Cash",
                                                               Date = reimbursement.Date.ToString(DateFormat),
                                                               Account = $"VIAC 3a ({reimbursement.PortfolioNumber})",
-                                                              Amount = reimbursement.Amount,
-                                                              Memo = reimbursement.Remark,
+                                                              Amount = 0, // VIAC pays the excess back without crediting it to the 3a account, so the notice moves no cash.
+                                                              Memo = $"{reimbursement.Remark}, refunded to the beneficiary, not debited from the 3a account",
                                                           });
         }
     }

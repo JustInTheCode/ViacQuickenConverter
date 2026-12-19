@@ -20,6 +20,7 @@ namespace ViacQuickenConverter.Viac
         {
             var orderFields = ExtractOrderDetails(text, filePath);
             var units = orderFields.Amount / orderFields.Price;
+            var (fee, feeRemark) = await ConvertStampDutyAsync(orderFields);
             if (orderFields.Currency == "USD")
             {
                 return new Order(orderFields.PortfolioNumber,
@@ -29,13 +30,15 @@ namespace ViacQuickenConverter.Viac
                                  units,
                                  orderFields.Price,
                                  orderFields.Amount,
-                                 orderFields.Date);
+                                 orderFields.Date,
+                                 "Already in USD, no currency conversion necessary" + feeRemark,
+                                 fee);
             }
 
             var exchangeRate = await _exchangeRateClient.GetExchangeRateAsync(orderFields.Currency, "USD", orderFields.Date);
             var usdPrice = orderFields.Price * exchangeRate;
             var usdAmount = orderFields.Amount * exchangeRate;
-            var remark = $"{orderFields.Currency}-USD ({exchangeRate:F6}), Price: {orderFields.Price:F2}, Amt: {orderFields.Amount:F2}";
+            var remark = $"{orderFields.Currency}-USD ({exchangeRate:F6}), Price: {orderFields.Price:F2}, Amt: {orderFields.Amount:F2}{feeRemark}";
 
             return new Order(orderFields.PortfolioNumber,
                              orderFields.SecurityName,
@@ -45,7 +48,27 @@ namespace ViacQuickenConverter.Viac
                              usdPrice,
                              usdAmount,
                              orderFields.Date,
-                             remark);
+                             remark,
+                             fee);
+        }
+
+        // VIAC prints the stamp duty on foreign securities with the sign of its effect on the cash: positive on a buy,
+        // negative on a sell. Quicken expects the commission as a positive USD amount on both.
+        private async Task<(decimal? Fee, string Remark)> ConvertStampDutyAsync(OrderFields orderFields)
+        {
+            if (orderFields.StampDuty is not { } stampDuty)
+            {
+                return (null, string.Empty);
+            }
+
+            var stampDutyAmount = Math.Abs(stampDuty.Amount);
+            if (stampDuty.Currency == "USD")
+            {
+                return (stampDutyAmount, $", Stamp duty: USD {stampDutyAmount:F2}");
+            }
+
+            var exchangeRate = await _exchangeRateClient.GetExchangeRateAsync(stampDuty.Currency, "USD", orderFields.Date);
+            return (stampDutyAmount * exchangeRate, $", Stamp duty: {stampDuty.Currency} {stampDutyAmount:F2} at {stampDuty.Currency}-USD ({exchangeRate:F6})");
         }
 
         private static OrderFields ExtractOrderDetails(string text, string filePath)
@@ -58,6 +81,7 @@ namespace ViacQuickenConverter.Viac
             string? currency = null;
             decimal amount = 0;
             DateTime orderDate = default;
+            (decimal Amount, string Currency)? stampDuty = null;
             foreach (var line in text.Split(Environment.NewLine))
             {
                 if (line.StartsWith("Portfolio"))
@@ -67,6 +91,10 @@ namespace ViacQuickenConverter.Viac
                 else if (line.StartsWith("Order:"))
                 {
                     orderType = GetOrderType(line);
+                }
+                else if (line.StartsWith("Stamp duty"))
+                {
+                    stampDuty = GetStampDutyAndCurrency(line);
                 }
                 else if (line.Contains("units") || line.Contains("Qty"))
                 {
@@ -137,7 +165,8 @@ namespace ViacQuickenConverter.Viac
                                    price,
                                    amount,
                                    currency,
-                                   orderDate);
+                                   orderDate,
+                                   stampDuty);
         }
 
         private static string GetPortfolioNumber(string line)
@@ -186,6 +215,16 @@ namespace ViacQuickenConverter.Viac
                        throw new ValueInvalidException(ErrorFieldNames.Price, line, lineComponents.Length, priceString);
         }
 
+        private static (decimal Amount, string Currency) GetStampDutyAndCurrency(string line)
+        {
+            var lineComponents = LineParser.SplitLine(line, 4, LineParser.WordCountRequirement.Exact, ErrorFieldNames.StampDutyAndCurrency);
+            var stampDutyString = lineComponents[^1].Replace("'", "");
+            var currency = lineComponents[^2];
+
+            return decimal.TryParse(stampDutyString, out var stampDuty) ? (stampDuty, currency) :
+                       throw new ValueInvalidException(ErrorFieldNames.StampDuty, line, lineComponents.Length, stampDutyString);
+        }
+
         private static decimal GetAmount(string line)
         {
             var lineComponents = LineParser.SplitLine(line, 3, LineParser.WordCountRequirement.Exact, ErrorFieldNames.Amount);
@@ -215,7 +254,8 @@ namespace ViacQuickenConverter.Viac
             decimal Price,
             decimal Amount,
             string Currency,
-            DateTime Date);
+            DateTime Date,
+            (decimal Amount, string Currency)? StampDuty);
     }
 
     /// <summary>
@@ -229,7 +269,8 @@ namespace ViacQuickenConverter.Viac
     /// <param name="Price">Price per unit.</param>
     /// <param name="Amount">Total order amount (price × units).</param>
     /// <param name="Date">The date the order was executed.</param>
-    /// <param name="Remark">Notes about the currency conversion.</param>
+    /// <param name="Remark">Notes about the currency conversion and the stamp duty.</param>
+    /// <param name="Fee">The stamp duty in USD as a positive number, or null when the statement shows none.</param>
     public readonly record struct Order(
         string PortfolioNumber,
         string SecurityName,
@@ -239,7 +280,8 @@ namespace ViacQuickenConverter.Viac
         decimal Price,
         decimal Amount,
         DateTime Date,
-        string Remark = "Already in USD, no currency conversion necessary");
+        string Remark = "Already in USD, no currency conversion necessary",
+        decimal? Fee = null);
 
     public enum OrderType
     {
